@@ -1,0 +1,31 @@
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag da Release para a qual voltar (ex.: v1.0.0)'
+        required: true
+        type: string
+
+jobs:
+  rollback:
+    name: Rollback para a tag informada
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - name: Confirmar que a Release existe
+        run: gh release view "$TAG"
+      - name: Deploy da tag em production (placeholder)
+        run: echo "Deploy em production da versão $TAG (placeholder) - exige aprovação do revisor"
+      - name: Marcar a Release como Latest
+        run: gh release edit "$TAG" --latest
