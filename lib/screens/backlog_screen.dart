@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/backlog_rules.dart';
 import '../models/game_item.dart';
 
 class BacklogScreen extends StatefulWidget {
@@ -63,7 +64,12 @@ class _BacklogScreenState extends State<BacklogScreen> {
 
   void _addGame() {
     final title = _controller.text.trim();
-    if (title.isEmpty) return;
+    final error = validateNewTitle(_games, title);
+    if (error != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
 
     setState(() {
       _games.add(GameItem(title: title));
